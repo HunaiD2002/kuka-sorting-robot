@@ -1,6 +1,7 @@
 """The sorting robot: camera, arm, gripper and measurements in one ROS node."""
 import math
 import os
+import time
 
 import numpy as np
 import rclpy
@@ -87,6 +88,15 @@ class Robot(Node):
             if until():
                 return True
         return until()
+
+    def catch_up(self):
+        """Process what arrived while the program was waiting for typing.
+
+        Otherwise the simulated clock and sensor data are out of date.
+        """
+        end = time.monotonic() + 0.5
+        while rclpy.ok() and time.monotonic() < end:
+            rclpy.spin_once(self, timeout_sec=0.1)
 
     # ---- start-up -------------------------------------------------------
     def connect(self):
@@ -221,7 +231,11 @@ class Robot(Node):
                                  near=self.joints)
         self.go_to(above)
         if not self.holding():
-            raise RuntimeError(f'dropped the {color} block on the way')
+            gap, p = 1000 * sum(self.fingers), self.truth.get(color)
+            where = '' if p is None else (
+                f', block now at x={p[0]:.2f} y={p[1]:.2f} z={p[2]:.2f}')
+            raise RuntimeError(f'dropped the {color} block on the way '
+                               f'(finger gap {gap:.1f} mm{where})')
         self.straight(pos, rot)
         self.gripper(OPEN)
         if self.planner:

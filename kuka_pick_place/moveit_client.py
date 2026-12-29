@@ -1,4 +1,5 @@
 """Collision-free planning with MoveIt 2, through its ROS interfaces."""
+import numpy as np
 import rclpy
 from geometry_msgs.msg import Pose
 from moveit_msgs.action import MoveGroup
@@ -12,6 +13,7 @@ from kuka_pick_place import layout
 from kuka_pick_place.motion import ARM
 
 GRIPPER_LINKS = ['gripper_base', 'left_finger', 'right_finger', 'tcp']
+CLEAR = 0.10     # height kept free above the table, taller than any block
 
 
 def scene_boxes(wall):
@@ -23,8 +25,12 @@ def scene_boxes(wall):
     for name, (x, y) in layout.BINS.items():
         boxes.append((f'bin_{name}',
                       (layout.BIN_INNER[0] + 2 * layout.BIN_WALL,
-                       layout.BIN_INNER[1] + 2 * layout.BIN_WALL, layout.BIN_HEIGHT),
-                      (x, y, layout.BIN_HEIGHT / 2)))
+                       layout.BIN_INNER[1] + 2 * layout.BIN_WALL, CLEAR),
+                      (x, y, CLEAR / 2)))
+    # Keep free moves above the blocks waiting in the pick area.
+    (x0, x1), (y0, y1) = layout.PICK_X, layout.PICK_Y
+    boxes.append(('pick_area', (x1 - x0 + 0.10, y1 - y0 + 0.10, CLEAR),
+                  ((x0 + x1) / 2, (y0 + y1) / 2, CLEAR / 2)))
     if wall:
         # 15 mm larger than the real wall on every side, as a safety margin.
         sx, sy, sz = layout.WALL_SIZE
@@ -37,6 +43,7 @@ class MoveItPlanner:
 
     def __init__(self, node, speed):
         self.node, self.speed, self.holding = node, speed, False
+        self.wall = False
         self.client = ActionClient(node, MoveGroup, '/move_action')
         self.scene = node.create_client(ApplyPlanningScene, '/apply_planning_scene')
         self.last_planning_time = 0.0
@@ -67,6 +74,7 @@ class MoveItPlanner:
         return item
 
     def add_obstacles(self, wall):
+        self.wall = wall
         scene = PlanningScene()
         scene.world.collision_objects = [
             self.box(name, size, centre, 'base_link')
@@ -105,7 +113,9 @@ class MoveItPlanner:
         request.num_planning_attempts = 4
         request.allowed_planning_time = 5.0
         request.max_velocity_scaling_factor = self.speed
-        request.max_acceleration_scaling_factor = self.speed
+        # Accelerate more gently while carrying a block.
+        request.max_acceleration_scaling_factor = self.speed * (
+            0.5 if self.holding else 1.0)
         request.start_state.is_diff = True          # start from where the arm is
         request.goal_constraints = [Constraints(joint_constraints=[
             JointConstraint(joint_name=name, position=float(q), weight=1.0,
@@ -124,8 +134,32 @@ class MoveItPlanner:
             code = result.error_code.val
             if code == 1:
                 self.last_planning_time = result.planning_time
-                return self.to_points(result.planned_trajectory.joint_trajectory)
+                points = self.to_points(result.planned_trajectory.joint_trajectory)
+                if self.clears_wall(points):
+                    return points
+                self.node.get_logger().warn('Path passes too close to the wall, '
+                                            'planning again')
         raise RuntimeError(f'MoveIt found no collision-free path (error code {code})')
+
+    def clears_wall(self, points):
+        """Second check: gripper and block stay 5 mm off the wall all the way."""
+        if not self.wall:
+            return True
+        size = np.array(layout.WALL_SIZE)
+        centre = np.array([*layout.WALL_XY, size[2] / 2])
+        # Points filling the space taken up by the gripper and a held block.
+        grid = np.stack(np.meshgrid(np.linspace(-0.035, 0.035, 4),
+                                    np.linspace(-0.075, 0.075, 7),
+                                    np.linspace(0.0, 0.14, 7)), -1).reshape(-1, 3)
+        path = [np.asarray(self.node.joints)] + [np.asarray(q) for _, q, _ in points]
+        for a, b in zip(path, path[1:]):
+            steps = int(np.ceil(np.abs(b - a).max() / 0.02)) + 1
+            for s in np.linspace(0, 1, steps):
+                pose = self.node.arm.link_poses(a + s * (b - a))[0]['gripper_base']
+                p = grid @ pose[:3, :3].T + pose[:3, 3]
+                if np.any(np.all(np.abs(p - centre) < size / 2 + 0.005, axis=1)):
+                    return False
+        return True
 
     @staticmethod
     def to_points(trajectory):

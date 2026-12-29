@@ -70,6 +70,7 @@ def chat_task(robot):
             continue
         print(f'Plan ({source}): ' + ', then '.join(describe(s) for s in steps))
         try:
+            robot.catch_up()
             for step in steps:
                 if step['action'] == 'place':
                     robot.move_block(step['color'], step['bin'])
