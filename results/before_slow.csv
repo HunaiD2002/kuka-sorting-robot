@@ -1,0 +1,51 @@
+trial,color,success,vision_mm,place_mm,cycle_s,planning_s,reason
+1,red,1,0.702,17.664,21.415,0.075,
+2,green,1,1.387,18.987,19.944,0.08,
+3,blue,1,0.685,0.647,20.972,0.062,
+4,red,1,1.406,8.717,21.308,0.086,
+5,green,0,,,,,"dropped the green block on the way (finger gap 47.0 mm, block now at x=0.34 y=-1.15 z=-0.73)"
+6,red,1,0.937,14.166,20.124,0.073,
+7,green,1,1.017,1.423,22.874,0.082,
+8,blue,1,1.717,4.316,22.464,0.088,
+9,red,1,1.734,17.207,22.78,0.091,
+10,green,1,1.095,27.026,19.943,0.076,
+11,blue,1,0.291,19.639,21.716,0.086,
+12,red,1,0.869,12.098,20.022,0.092,
+13,green,0,,,,,the green block did not end up in the middle bin
+14,red,1,1.014,1.773,20.246,0.08,
+15,green,0,,,,,"dropped the green block on the way (finger gap 47.0 mm, block now at x=0.55 y=-0.38 z=0.02)"
+16,red,1,1.097,24.035,20.234,0.084,
+17,green,0,,,,,MoveIt found no collision-free path (error code 1)
+18,red,1,1.327,4.363,19.68,0.101,
+19,green,0,,,,,MoveIt found no collision-free path (error code 1)
+20,red,0,,,,,"dropped the red block on the way (finger gap 47.0 mm, block now at x=0.50 y=-0.35 z=0.02)"
+21,red,1,1.0,6.655,19.699,0.103,
+22,green,1,0.768,8.506,22.649,0.086,
+23,blue,1,1.783,5.606,20.989,0.086,
+24,red,1,0.609,3.81,19.817,0.056,
+25,green,1,0.98,2.41,21.452,0.092,
+26,blue,1,1.549,5.54,20.723,0.096,
+27,red,1,0.553,10.883,20.791,0.073,
+28,green,1,1.486,13.902,19.952,0.09,
+29,blue,1,1.777,1.644,20.591,0.097,
+30,red,1,0.712,1.804,20.205,0.09,
+31,green,1,0.444,25.853,22.53,0.077,
+32,blue,1,0.705,7.48,20.448,0.095,
+33,red,1,0.335,6.069,19.919,0.073,
+34,green,1,1.555,2.432,20.327,0.077,
+35,blue,1,1.083,0.769,20.348,0.081,
+36,red,1,0.318,4.566,19.874,0.092,
+37,green,1,1.602,29.001,22.029,0.069,
+38,blue,1,0.965,13.182,21.259,0.091,
+39,red,1,0.973,27.924,20.685,0.101,
+40,green,1,0.184,3.41,20.163,0.091,
+41,blue,0,,,,,motion failed: Aborted due to goal_time_tolerance exceeding by 2.000001 seconds
+42,red,1,0.776,6.932,21.217,0.065,
+43,green,1,1.401,4.61,20.308,0.09,
+44,blue,0,,,,,the blue block did not end up in the far bin
+45,red,1,1.418,19.328,20.605,0.083,
+46,green,0,,,,,"dropped the green block on the way (finger gap 47.0 mm, block now at x=0.75 y=-0.57 z=0.02)"
+47,red,1,0.854,23.57,20.452,0.08,
+48,green,1,1.175,16.785,19.707,0.089,
+49,blue,1,1.551,13.78,20.425,0.076,
+50,red,1,0.466,2.647,19.978,0.083,

@@ -1,0 +1,51 @@
+trial,color,success,vision_mm,place_mm,cycle_s,planning_s,reason
+1,red,1,0.702,12.01,18.926,0.154,
+2,green,1,1.39,5.746,19.364,0.081,
+3,blue,1,0.685,12.684,18.75,0.082,
+4,red,1,1.406,9.431,20.401,0.072,
+5,green,1,1.308,25.279,21.169,0.078,
+6,blue,1,0.076,23.641,20.033,0.1,
+7,red,1,0.937,2.38,19.348,0.075,
+8,green,1,1.017,9.977,21.018,0.084,
+9,blue,1,1.717,26.084,18.924,0.099,
+10,red,0,,,,,the red block did not end up in the near bin
+11,red,1,0.869,3.34,18.804,0.092,
+12,green,1,0.479,6.807,18.973,0.077,
+13,blue,0,,,,,the blue block did not end up in the far bin
+14,red,0,,,,,"dropped the red block on the way (finger gap 47.0 mm, block now at x=0.15 y=0.16 z=0.02)"
+15,red,0,,,,,the red block did not end up in the near bin
+16,red,1,1.327,2.469,19.009,0.085,
+17,green,1,0.541,17.095,19.44,0.085,
+18,blue,1,1.63,15.748,19.242,0.07,
+19,red,1,1.343,23.969,20.168,0.075,
+20,green,0,,,,,motion failed: Aborted due to goal_time_tolerance exceeding by 2.000504 seconds
+21,red,1,1.0,28.837,18.54,0.094,
+22,green,1,0.768,8.584,20.196,0.095,
+23,blue,1,1.783,28.727,19.303,0.073,
+24,red,1,0.609,5.266,19.426,0.075,
+25,green,1,0.98,12.653,20.627,0.077,
+26,blue,1,1.549,12.55,19.752,0.078,
+27,red,1,0.553,2.006,19.419,0.092,
+28,green,1,1.486,17.395,18.901,0.077,
+29,blue,1,1.777,1.341,19.392,0.069,
+30,red,0,,,,,"dropped the red block on the way (finger gap 47.0 mm, block now at x=0.13 y=-0.37 z=-0.73)"
+31,red,1,0.335,3.9,19.503,0.073,
+32,green,0,,,,,the green block did not end up in the middle bin
+33,red,1,0.318,1.507,19.691,0.105,
+34,green,1,1.602,2.566,19.403,0.102,
+35,blue,1,0.965,24.992,19.388,0.083,
+36,red,0,,,,,the red block did not end up in the near bin
+37,red,1,0.776,11.92,18.579,0.074,
+38,green,1,1.401,25.04,19.071,0.07,
+39,blue,1,0.728,2.831,18.792,0.076,
+40,red,1,1.418,24.621,18.562,0.06,
+41,green,0,,,,,the green block did not end up in the middle bin
+42,red,1,0.854,27.667,20.174,0.06,
+43,green,0,,,,,"dropped the green block on the way (finger gap 47.0 mm, block now at x=0.16 y=-1.21 z=-0.73)"
+44,red,1,0.466,17.144,18.731,0.086,
+45,green,1,0.165,19.578,20.435,0.086,
+46,blue,1,1.692,9.312,19.674,0.07,
+47,red,0,,,,,"dropped the red block on the way (finger gap 47.0 mm, block now at x=0.68 y=-0.39 z=0.02)"
+48,red,1,0.313,21.789,18.508,0.06,
+49,green,1,0.212,3.096,19.106,0.092,
+50,blue,1,1.736,9.755,18.759,0.097,

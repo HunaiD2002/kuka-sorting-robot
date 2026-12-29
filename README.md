@@ -13,7 +13,33 @@ language, and a benchmark measures how well it works.
 | Plain-language commands | Rule-based parser, plus an optional local AI model (Ollama) |
 | Measuring | Benchmark with random block positions, writes CSV and a results table |
 
-<!-- Add your demo video or GIF here, and your own results.md table below. -->
+## Results
+
+50 picks per run at random positions, with MoveIt 2 and the wall:
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Success, normal speed | 41/50 (82%) | 100/100 (two runs) |
+| Success, double speed | 39/50 (78%) | 50/50 |
+| Average placement error, normal speed | 10.8 mm | 1.8 mm |
+| Average placement error, double speed | 13.3 mm | 2.3 mm |
+| Time per block, normal speed | 20.8 s | 22.1 s |
+| Time per block, double speed | 19.4 s | 20.4 s |
+
+**What was wrong:** the camera was accurate to 1 mm, but blocks landed about
+11 mm off target. The planned paths tilted the gripper, so blocks slipped
+between the fingers.
+
+**What fixed it:** carrying each block along an arc that keeps the gripper
+upright. In a separate physics test, four times the grip force made almost no
+difference.
+
+**What is still open:** at double speed, three of 50 blocks slipped by more than
+12 mm. The worst landed 28 mm off target, just inside the 30 mm limit. Doubling
+the speed saves only about 8% of the time, so normal speed is the better choice.
+
+All runs use the same random seed. Raw data is in `results/`, including the
+second of the two normal-speed runs after the fix.
 
 ## Install
 
