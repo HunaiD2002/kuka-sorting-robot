@@ -1,0 +1,35 @@
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 500
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+arm_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 2.0
+      stopped_velocity_tolerance: 0.05
+      joint_1: {goal: 0.01}
+      joint_2: {goal: 0.01}
+      joint_3: {goal: 0.01}
+      joint_4: {goal: 0.01}
+      joint_5: {goal: 0.01}
+      joint_6: {goal: 0.01}
+
+# The fingers are told to close slightly further than the block allows. That is
+# what creates the grip force, so no goal tolerance is set for them.
+gripper_controller:
+  ros__parameters:
+    joints: [left_finger_joint, right_finger_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      stopped_velocity_tolerance: 0.0

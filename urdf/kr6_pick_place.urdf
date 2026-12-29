@@ -1,0 +1,285 @@
+<?xml version="1.0"?>
+<!-- KUKA KR 6 R900 sixx with a simple parallel gripper.
+     Geometry, axes and joint limits come from kuka_agilus_support (Apache-2.0).
+     Link masses, inertias and effort limits are estimates for simulation only.
+     @PKG@ is replaced with the installed package path by the launch file. -->
+<robot name="kr6_pick_place">
+  <material name="kuka_orange"><color rgba="0.96 0.38 0.09 1"/></material>
+  <material name="dark"><color rgba="0.15 0.15 0.17 1"/></material>
+  <material name="steel"><color rgba="0.7 0.72 0.75 1"/></material>
+
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/><child link="base_link"/>
+    <origin xyz="0 0 0.75"/>
+  </joint>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.0568 -0.0000 0.1304"/>
+      <mass value="16"/>
+      <inertia ixx="0.152171" ixy="0" ixz="0" iyy="0.234443" iyz="0" izz="0.205240"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/base_link.dae"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/base_link.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_1">
+    <inertial>
+      <origin xyz="0.0116 -0.0010 -0.0483"/>
+      <mass value="12"/>
+      <inertia ixx="0.148691" ixy="0" ixz="0" iyy="0.131495" iyz="0" izz="0.135117"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_1.dae"/></geometry>
+      <material name="kuka_orange"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_1.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_2">
+    <inertial>
+      <origin xyz="0.2277 -0.0050 0.0001"/>
+      <mass value="9"/>
+      <inertia ixx="0.070822" ixy="0" ixz="0" iyy="0.324218" iyz="0" izz="0.347330"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_2.dae"/></geometry>
+      <material name="kuka_orange"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_2.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_3">
+    <inertial>
+      <origin xyz="0.0203 -0.0000 0.0080"/>
+      <mass value="8"/>
+      <inertia ixx="0.031189" ixy="0" ixz="0" iyy="0.044000" iyz="0" izz="0.037110"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_3.dae"/></geometry>
+      <material name="kuka_orange"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_3.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_4">
+    <inertial>
+      <origin xyz="0.2858 -0.0006 0.0092"/>
+      <mass value="4"/>
+      <inertia ixx="0.010349" ixy="0" ixz="0" iyy="0.049163" iyz="0" izz="0.048265"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_4.dae"/></geometry>
+      <material name="kuka_orange"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_4.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_5">
+    <inertial>
+      <origin xyz="0.0198 -0.0003 -0.0000"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.001558" ixy="0" ixz="0" iyy="0.002558" iyz="0" izz="0.002540"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_5.dae"/></geometry>
+      <material name="kuka_orange"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_5.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="link_6">
+    <inertial>
+      <origin xyz="-0.0068 0.0000 -0.0000"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.000080" ixy="0" ixz="0" iyy="0.000045" iyz="0" izz="0.000045"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="file://@PKG@/meshes/visual/link_6.dae"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <geometry><mesh filename="file://@PKG@/meshes/collision/link_6.stl"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/><child link="link_1"/>
+    <origin xyz="0 0 0.400"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-2.967060" upper="2.967060" velocity="6.283185" effort="400"/>
+  </joint>
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1"/><child link="link_2"/>
+    <origin xyz="0.025 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.316126" upper="0.785398" velocity="5.235988" effort="400"/>
+  </joint>
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2"/><child link="link_3"/>
+    <origin xyz="0.455 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.094395" upper="2.722714" velocity="6.283185" effort="250"/>
+  </joint>
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3"/><child link="link_4"/>
+    <origin xyz="0 0 0.035"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-3.228859" upper="3.228859" velocity="6.649704" effort="60"/>
+  </joint>
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4"/><child link="link_5"/>
+    <origin xyz="0.420 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.094395" upper="2.094395" velocity="6.771877" effort="60"/>
+  </joint>
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5"/><child link="link_6"/>
+    <origin xyz="0.080 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-6.108652" upper="6.108652" velocity="10.733775" effort="30"/>
+  </joint>
+
+  <!-- Gripper: its z axis points out of the flange, the fingers close along y. -->
+  <link name="gripper_base">
+    <inertial>
+      <origin xyz="0.0000 0.0000 0.0300"/>
+      <mass value="0.7"/>
+      <inertia ixx="0.001522" ixy="0" ixz="0" iyy="0.000496" iyz="0" izz="0.001598"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.03"/>
+      <geometry><box size="0.07 0.15 0.06"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.03"/>
+      <geometry><box size="0.07 0.15 0.06"/></geometry>
+    </collision>
+  </link>
+  <joint name="gripper_mount" type="fixed">
+    <parent link="link_6"/><child link="gripper_base"/>
+    <origin xyz="0 0 0" rpy="0 1.570796 0"/>
+  </joint>
+  <!-- Finger joint value = distance from the gripper centre to the finger pad. -->
+  <link name="left_finger">
+    <inertial>
+      <origin xyz="0.0000 0.0100 0.0350"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.000044" ixy="0" ixz="0" iyy="0.000046" iyz="0" izz="0.000009"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.01 0.035"/>
+      <geometry><box size="0.025 0.02 0.07"/></geometry>
+      <material name="steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.01 0.035"/>
+      <geometry><box size="0.025 0.02 0.07"/></geometry>
+    </collision>
+  </link>
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="gripper_base"/><child link="left_finger"/>
+    <origin xyz="0 0 0.06"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.045" velocity="0.2" effort="30"/>
+  </joint>
+  <gazebo reference="left_finger">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+  <link name="right_finger">
+    <inertial>
+      <origin xyz="0.0000 -0.0100 0.0350"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.000044" ixy="0" ixz="0" iyy="0.000046" iyz="0" izz="0.000009"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.01 0.035"/>
+      <geometry><box size="0.025 0.02 0.07"/></geometry>
+      <material name="steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.01 0.035"/>
+      <geometry><box size="0.025 0.02 0.07"/></geometry>
+    </collision>
+  </link>
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="gripper_base"/><child link="right_finger"/>
+    <origin xyz="0 0 0.06"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.045" velocity="0.2" effort="30"/>
+  </joint>
+  <gazebo reference="right_finger">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+  <!-- Tool centre point: the middle of the grasped block. -->
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="gripper_base"/><child link="tcp"/>
+    <origin xyz="0 0 0.115"/>
+  </joint>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="joint_1">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.000000</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_2">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">-1.570796</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_3">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">1.570796</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_4">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.000000</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_5">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">1.570796</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_6">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.000000</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="left_finger_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.040000</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_finger_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.040000</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>@PKG@/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

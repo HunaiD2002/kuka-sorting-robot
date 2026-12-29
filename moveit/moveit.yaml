@@ -1,0 +1,51 @@
+# Settings for the MoveIt move_group node, loaded by sorting.launch.py.
+planning_pipelines: [ompl]
+default_planning_pipeline: ompl
+ompl:
+  planning_plugins: [ompl_interface/OMPLPlanner]
+  request_adapters:
+    - default_planning_request_adapters/ResolveConstraintFrames
+    - default_planning_request_adapters/ValidateWorkspaceBounds
+    - default_planning_request_adapters/CheckStartStateBounds
+    - default_planning_request_adapters/CheckStartStateCollision
+  response_adapters:
+    - default_planning_response_adapters/AddTimeOptimalParameterization
+    - default_planning_response_adapters/ValidateSolution
+    - default_planning_response_adapters/DisplayMotionPath
+  planner_configs:
+    RRTConnectkConfigDefault: {type: geometric::RRTConnect, range: 0.0}
+    RRTstarkConfigDefault: {type: geometric::RRTstar, range: 0.0, goal_bias: 0.05}
+  arm:
+    planner_configs: [RRTConnectkConfigDefault, RRTstarkConfigDefault]
+    longest_valid_segment_fraction: 0.002   # small steps, so thin walls are not skipped
+
+robot_description_kinematics:
+  arm:
+    kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+    kinematics_solver_search_resolution: 0.005
+    kinematics_solver_timeout: 0.05
+
+# Joint speed limits come from the URDF. Accelerations are from kuka_agilus_support.
+robot_description_planning:
+  joint_limits:
+    joint_1: {has_velocity_limits: true, max_velocity: 6.283185, has_acceleration_limits: true, max_acceleration: 21.666156}
+    joint_2: {has_velocity_limits: true, max_velocity: 5.23599, has_acceleration_limits: true, max_acceleration: 6.889457}
+    joint_3: {has_velocity_limits: true, max_velocity: 6.283185, has_acceleration_limits: true, max_acceleration: 31.415926}
+    joint_4: {has_velocity_limits: true, max_velocity: 6.64970, has_acceleration_limits: true, max_acceleration: 133.055688}
+    joint_5: {has_velocity_limits: true, max_velocity: 6.77188, has_acceleration_limits: true, max_acceleration: 135.557707}
+    joint_6: {has_velocity_limits: true, max_velocity: 10.73377, has_acceleration_limits: true, max_acceleration: 268.382564}
+
+# Lets you also execute plans from the RViz MotionPlanning panel.
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_simple_controller_manager:
+  controller_names: [arm_controller]
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+
+publish_planning_scene: true
+publish_geometry_updates: true
+publish_state_updates: true
+publish_transforms_updates: true
