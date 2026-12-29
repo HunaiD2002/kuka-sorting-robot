@@ -89,7 +89,7 @@ def chat():
 
 
 # ---- benchmark ----------------------------------------------------------
-FIELDS = ['trial', 'color', 'success', 'vision_mm', 'place_mm', 'cycle_s',
+FIELDS = ['trial', 'color', 'success', 'vision_mm', 'slip_mm', 'place_mm', 'cycle_s',
           'planning_s', 'reason']
 
 
@@ -103,9 +103,10 @@ def summarise(rows, planner, seed):
              f'| Success rate | {len(good)}/{len(rows)} '
              f'({100 * len(good) / len(rows):.0f}%) |']
     for key, label, unit in (('vision_mm', 'Camera position error', 'mm'),
+                             ('slip_mm', 'Slip in the gripper', 'mm'),
                              ('place_mm', 'Placement error', 'mm'),
                              ('cycle_s', 'Time per block', 's'),
-                             ('planning_s', 'MoveIt planning time per block', 's')):
+                             ('planning_s', 'Planning time per block', 's')):
         values = [r[key] for r in good if key in r]
         if values and (key != 'planning_s' or any(values)):
             lines.append(f'| {label} | mean {statistics.mean(values):.2f} {unit}, '
@@ -126,8 +127,8 @@ def benchmark_task(robot):
     if trials < 1:
         raise ValueError('trials must be at least 1')
     os.makedirs(folder, exist_ok=True)
-    planner = 'MoveIt 2 (RRTConnect), with wall' if robot.wall else (
-        'MoveIt 2 (RRTConnect)' if robot.planner else 'built-in joint-space moves')
+    planner = 'MoveIt 2 (RRTConnect), upright carry, with wall' if robot.wall else (
+        'MoveIt 2 (RRTConnect), upright carry' if robot.planner else 'built-in joint-space moves')
     rng, rows, waiting = random.Random(seed), [], []
     path = os.path.join(folder, 'results.csv')
     with open(path, 'w', newline='', encoding='utf-8') as f:

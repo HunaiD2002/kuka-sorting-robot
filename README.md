@@ -7,7 +7,8 @@ language, and a benchmark measures how well it works.
 | Feature | How |
 |---|---|
 | Finding blocks | Overhead camera, OpenCV colour segmentation, pixel-to-world projection |
-| Avoiding obstacles | MoveIt 2 (OMPL RRTConnect) with a planning scene and attached block |
+| Avoiding obstacles | MoveIt 2: RRTConnect plans the moves with an empty gripper, and every carrying path is collision-checked with the block attached |
+| Carrying without slipping | Smooth joint-space arcs that keep the gripper upright |
 | Straight pick and place moves | Own inverse kinematics (damped least squares) |
 | Plain-language commands | Rule-based parser, plus an optional local AI model (Ollama) |
 | Measuring | Benchmark with random block positions, writes CSV and a results table |
@@ -87,8 +88,10 @@ Tests, no Gazebo needed: `python3 -m pytest test`
 
 - Simulation only. Link masses and motor torques are estimates, and the gripper
   is a simple made-up design.
-- MoveIt plans the large moves. The short straight moves above a block or bin
-  are not checked against obstacles while running.
+- The short straight moves above a block or bin are not checked against
+  obstacles while running.
+- Carrying paths are chosen from a few upright arcs over the table, so a very
+  different obstacle would need new options in `carry_options()`.
 - The camera covers the pick area only. Free places in the bins come from
   Gazebo, as does the ground truth for the benchmark.
 

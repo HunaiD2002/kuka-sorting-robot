@@ -5,7 +5,7 @@ from geometry_msgs.msg import Pose
 from moveit_msgs.action import MoveGroup
 from moveit_msgs.msg import (AttachedCollisionObject, CollisionObject, Constraints,
                              JointConstraint, PlanningScene)
-from moveit_msgs.srv import ApplyPlanningScene
+from moveit_msgs.srv import ApplyPlanningScene, GetStateValidity
 from rclpy.action import ActionClient
 from shape_msgs.msg import SolidPrimitive
 
@@ -46,11 +46,13 @@ class MoveItPlanner:
         self.wall = False
         self.client = ActionClient(node, MoveGroup, '/move_action')
         self.scene = node.create_client(ApplyPlanningScene, '/apply_planning_scene')
+        self.validity = node.create_client(GetStateValidity, '/check_state_validity')
         self.last_planning_time = 0.0
 
     def available(self, timeout):
         return (self.client.wait_for_server(timeout_sec=timeout)
-                and self.scene.wait_for_service(timeout_sec=timeout))
+                and self.scene.wait_for_service(timeout_sec=timeout)
+                and self.validity.wait_for_service(timeout_sec=timeout))
 
     # ---- planning scene -------------------------------------------------
     def apply(self, scene):
@@ -113,9 +115,7 @@ class MoveItPlanner:
         request.num_planning_attempts = 4
         request.allowed_planning_time = 5.0
         request.max_velocity_scaling_factor = self.speed
-        # Accelerate more gently while carrying a block.
-        request.max_acceleration_scaling_factor = self.speed * (
-            0.5 if self.holding else 1.0)
+        request.max_acceleration_scaling_factor = self.speed
         request.start_state.is_diff = True          # start from where the arm is
         request.goal_constraints = [Constraints(joint_constraints=[
             JointConstraint(joint_name=name, position=float(q), weight=1.0,
@@ -140,6 +140,25 @@ class MoveItPlanner:
                 self.node.get_logger().warn('Path passes too close to the wall, '
                                             'planning again')
         raise RuntimeError(f'MoveIt found no collision-free path (error code {code})')
+
+    def collision_free(self, points):
+        """Ask MoveIt about every 0.02 rad of a path, carried block included."""
+        path = [np.asarray(self.node.joints)] + [np.asarray(q) for _, q, _ in points]
+        for a, b in zip(path, path[1:]):
+            steps = max(1, int(np.ceil(np.abs(b - a).max() / 0.02)))
+            for s in np.arange(1, steps + 1) / steps:
+                request = GetStateValidity.Request(group_name='arm')
+                request.robot_state.is_diff = True      # keep the attached block
+                request.robot_state.joint_state.name = list(ARM)
+                request.robot_state.joint_state.position = [
+                    float(x) for x in a + s * (b - a)]
+                future = self.validity.call_async(request)
+                rclpy.spin_until_future_complete(self.node, future, timeout_sec=5.0)
+                if future.result() is None:
+                    raise RuntimeError('MoveIt did not answer a collision check')
+                if not future.result().valid:
+                    return False
+        return True
 
     def clears_wall(self, points):
         """Second check: gripper and block stay 5 mm off the wall all the way."""

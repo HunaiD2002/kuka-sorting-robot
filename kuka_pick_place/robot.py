@@ -17,7 +17,8 @@ from sensor_msgs.msg import Image, JointState
 from trajectory_msgs.msg import JointTrajectoryPoint
 
 from kuka_pick_place import layout, vision
-from kuka_pick_place.motion import ARM, HOME, Arm, joint_move, linear_move, reach_above
+from kuka_pick_place.motion import (ARM, HOME, Arm, carry_options, joint_move,
+                                    linear_move, reach_above)
 
 FINGERS = ['left_finger_joint', 'right_finger_joint']
 OPEN = 0.04            # finger pad distance from the gripper centre
@@ -43,6 +44,7 @@ class Robot(Node):
         self.truth = {}        # real block poses, for measuring only
         self.planner = None
         self.planning_time = 0.0
+        self.last_slip = math.nan
         self.create_subscription(JointState, '/joint_states', self.on_joints, 10)
         self.create_subscription(Image, '/camera/image', self.on_image, 1)
         self.create_subscription(PoseStamped, '/wall/pose', self.on_wall, 1)
@@ -155,6 +157,27 @@ class Robot(Node):
             points = joint_move(self.arm, self.joints, goal, self.speed)
         self.send(self.arm_client, ARM, points)
 
+    def carry_to(self, goal):
+        """Move a held block with the gripper upright, so that it cannot slip.
+
+        MoveIt checks each candidate path against the wall and everything else.
+        """
+        begin = time.monotonic()
+        for points in carry_options(self.arm, self.joints, goal, self.speed):
+            if self.planner is None or self.planner.collision_free(points):
+                self.planning_time += time.monotonic() - begin
+                self.send(self.arm_client, ARM, points)
+                return
+        raise RuntimeError('no collision-free way to carry the block upright')
+
+    def slip(self, color):
+        """Millimetres between the block and gripper centres. For measuring."""
+        self.wait(0.1)
+        if color not in self.truth:
+            return math.nan
+        tcp = self.arm.fk(self.joints)[:3, 3]
+        return 1000 * float(np.linalg.norm(self.truth[color][:3] - tcp))
+
     def straight(self, pos, rot):
         self.send(self.arm_client, ARM, linear_move(
             self.arm, self.joints, np.asarray(pos, float), rot, self.linear_speed))
@@ -229,7 +252,8 @@ class Robot(Node):
         # Fingers open along x here, clear of blocks already in the bin.
         rot, above = reach_above(self.arm, pos, 0.0, HEIGHT, turns=(1, 3),
                                  near=self.joints)
-        self.go_to(above)
+        self.carry_to(above)
+        self.last_slip = self.slip(color)
         if not self.holding():
             gap, p = 1000 * sum(self.fingers), self.truth.get(color)
             where = '' if p is None else (
@@ -268,6 +292,7 @@ class Robot(Node):
         if real is not None:
             end = self.truth[color]
             result['vision_mm'] = 1000 * math.hypot(block.x - real[0], block.y - real[1])
+            result['slip_mm'] = self.last_slip
             result['place_mm'] = 1000 * math.hypot(end[0] - x, end[1] - y)
             if result['place_mm'] > 30 or abs(end[2] - HALF) > 0.01:
                 raise RuntimeError(f'the {color} block did not end up in the '

@@ -6,6 +6,8 @@ import numpy as np
 
 ARM = [f'joint_{i}' for i in range(1, 7)]
 HOME = np.array([0.0, -math.pi / 2, math.pi / 2, 0.0, math.pi / 2, 0.0])
+# Joint acceleration limits from kuka_agilus_support, rad/s^2.
+ACCEL = np.array([21.67, 6.89, 31.42, 133.06, 135.56, 268.38])
 
 
 def rpy(r, p, y):
@@ -214,3 +216,56 @@ def reach_above(arm, pos, yaw, height, turns=(0, 1, 2, 3), near=None):
         raise ValueError(f'position {np.round(pos, 3).tolist()} is out of reach')
     _, rot, q = min(options, key=lambda o: o[0])
     return rot, q
+
+
+def is_upright(q, tolerance=0.02):
+    """True if the gripper points straight down.
+
+    With joint 4 at zero, joints 2, 3 and 5 all turn about parallel axes, so
+    their sum alone sets the tilt.
+    """
+    return abs(q[3]) < tolerance and abs(q[1] + q[2] + q[4] - math.pi / 2) < tolerance
+
+
+def upright_arc(arm, start, via, goal, speed):
+    """One smooth curve from start through via to goal, gripper pointing down.
+
+    A block slips when the gripper tilts while carrying it. The upright
+    condition is linear in the joint angles, so any weighted average of upright
+    poses (weights adding up to 1) is upright too. A Bezier curve is exactly
+    that. Returns [(time, positions, velocities), ...].
+    """
+    start, via, goal = (np.asarray(q, float) for q in (start, via, goal))
+    if not all(is_upright(q) for q in (start, via, goal)):
+        raise ValueError('the gripper must point down at each end of a carry')
+    control = 2 * via - (start + goal) / 2
+    u, s, ds = ease(100)
+    s, ds = s[:, None], ds[:, None]
+    path = (1 - s)**2 * start + 2 * s * (1 - s) * control + s**2 * goal
+    slope = (2 * (1 - s) * (control - start) + 2 * s * (goal - control)) * ds
+    curve = np.gradient(slope, u, axis=0)
+    # Stretch the time until both speed and acceleration are within limits.
+    duration = max(0.5, np.max(np.abs(slope) / (speed * arm.speed)),
+                   math.sqrt(np.max(np.abs(curve) / (0.5 * speed * ACCEL))))
+    slope[-1] = 0.0
+    return [(duration * a, q, v / duration) for a, q, v in zip(u, path, slope)]
+
+
+def carry_options(arm, start, goal, speed):
+    """Upright arcs over the middle of the table, quickest first."""
+    vias = [HOME]
+    for x in (0.35, 0.45, 0.55):
+        for z in (0.40, 0.46, 0.52):
+            try:
+                q = arm.ik(np.array([x, 0.0, z]), tool_down(0.0), HOME)
+            except ValueError:
+                continue
+            q[5] = (start[5] + goal[5]) / 2      # turn the wrist evenly
+            vias.append(q)
+    arcs = []
+    for via in vias:
+        arc = upright_arc(arm, start, via, goal, speed)
+        q = np.array([p[1] for p in arc])
+        if np.all(q >= arm.lower) and np.all(q <= arm.upper):
+            arcs.append(arc)
+    return sorted(arcs, key=lambda arc: arc[-1][0])
